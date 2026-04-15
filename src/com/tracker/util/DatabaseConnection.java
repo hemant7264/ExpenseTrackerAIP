@@ -19,7 +19,7 @@ public class DatabaseConnection {
     private static final String H2_DRIVER = "org.h2.Driver";
     private static final String URL = resolveConfig("expense.db.url", "EXPENSE_DB_URL", "jdbc:mysql://localhost:3306/expense_tracker");
     private static final String USER = resolveConfig("expense.db.user", "EXPENSE_DB_USER", "root");
-    private static final String PASSWORD = resolveConfig("expense.db.password", "EXPENSE_DB_PASSWORD", "root");
+    private static final String PASSWORD = resolveConfig("expense.db.password", "EXPENSE_DB_PASSWORD", "");
     private static final String FALLBACK_DB_PATH = new File(System.getProperty("user.home"), ".expense-tracker/expense_tracker").getAbsolutePath();
     private static final String FALLBACK_URL = "jdbc:h2:file:" + FALLBACK_DB_PATH + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1";
     private static volatile boolean fallbackSchemaInitialized = false;

@@ -1,55 +1,44 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.List" %>
 <%@ page import="com.tracker.model.Expense" %>
+<% 
+    if (session.getAttribute("userId") == null) { response.sendRedirect(request.getContextPath() + "/login"); return; }
+%>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>View Expenses - Expense Tracker</title>
-    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/style.css">
+    <title>All Expenses - Expenzo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/style.css?v=<%= System.currentTimeMillis() %>">
 </head>
 <body>
-    <% 
-        if (session.getAttribute("userId") == null) {
-            response.sendRedirect(request.getContextPath() + "/login");
-        }
-    %>
-    
-    <div class="navbar">
-        <div class="navbar-brand">Expense Tracker</div>
-        <div class="navbar-menu">
-            <a href="<%= request.getContextPath() %>/dashboard" class="nav-link">Dashboard</a>
-            <a href="<%= request.getContextPath() %>/expense?action=view" class="nav-link active">Expenses</a>
-            <a href="<%= request.getContextPath() %>/expense?action=add" class="nav-link">Add Expense</a>
-            <a href="<%= request.getContextPath() %>/logout" class="nav-link">Logout</a>
-        </div>
-    </div>
-    
-    <div class="container">
-        <div class="expenses-section">
-            <h1>My Expenses</h1>
-            
-            <% 
-                String success = request.getParameter("success");
-                String error = request.getParameter("error");
-                if (success != null) {
-            %>
-                <div class="alert alert-success"><%= success %></div>
-            <% } %>
-            <% 
-                if (error != null) {
-            %>
-                <div class="alert alert-error"><%= error %></div>
-            <% } %>
-            
-            <div class="button-group">
-                <a href="<%= request.getContextPath() %>/expense?action=add" class="btn btn-primary">Add New Expense</a>
+    <aside class="sidebar">
+        <div class="brand"><i class="fa-solid fa-wallet"></i><span>Expenzo</span></div>
+        <nav class="nav-links">
+            <a href="<%= request.getContextPath() %>/dashboard" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+            <a href="<%= request.getContextPath() %>/expense?action=view" class="nav-link active"><i class="fa-solid fa-list-ul"></i> All Expenses</a>
+            <a href="<%= request.getContextPath() %>/expense?action=add" class="nav-link add-btn"><i class="fa-solid fa-plus"></i> New Expense</a>
+            <a href="<%= request.getContextPath() %>/logout" class="nav-link logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header" style="margin-bottom: 30px;">
+            <div class="welcome-text">
+                <h1>Transaction Ledger 📚</h1>
+                <p>View, edit, or remove your past transactions.</p>
             </div>
-            
-            <%
-                List<Expense> expenses = (List<Expense>) request.getAttribute("expenses");
-                if (expenses != null && !expenses.isEmpty()) {
-            %>
+        </header>
+
+        <% String success = request.getParameter("success"); String error = request.getParameter("error"); %>
+        <% if (success != null) { %> <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl mb-6 flex items-center gap-3"><i class="fa-solid fa-circle-check"></i> <%= success %></div> <% } %>
+        <% if (error != null) { %> <div class="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl mb-6 flex items-center gap-3"><i class="fa-solid fa-circle-exclamation"></i> <%= error %></div> <% } %>
+
+        <section class="table-section">
+            <% List<Expense> expenses = (List<Expense>) request.getAttribute("expenses");
+               if (expenses != null && !expenses.isEmpty()) { %>
                 <table class="table">
                     <thead>
                         <tr>
@@ -61,41 +50,36 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <%
-                            double totalAmount = 0;
-                            for (Expense expense : expenses) {
-                                totalAmount += expense.getAmount();
-                        %>
+                        <% double totalAmount = 0; for (Expense expense : expenses) { totalAmount += expense.getAmount(); %>
                             <tr>
-                                <td><%= expense.getExpenseDate() %></td>
-                                <td><%= expense.getCategoryName() %></td>
-                                <td><%= expense.getDescription() %></td>
-                                <td>$<%= String.format("%.2f", expense.getAmount()) %></td>
+                                <td><i class="fa-regular fa-calendar" style="color:var(--text-muted); margin-right:8px;"></i> <%= expense.getExpenseDate() %></td>
+                                <td><span class="badge"><%= expense.getCategoryName() %></span></td>
+                                <td style="color: var(--text-muted);"><%= expense.getDescription() %></td>
+                                <td class="amount-text">$<%= String.format("%.2f", expense.getAmount()) %></td>
                                 <td>
-                                    <a href="<%= request.getContextPath() %>/expense?action=edit&expenseId=<%= expense.getExpenseId() %>" class="btn-small">Edit</a>
-                                    <a href="<%= request.getContextPath() %>/expense?action=delete&expenseId=<%= expense.getExpenseId() %>" class="btn-small" onclick="return confirm('Are you sure you want to delete this expense?');">Delete</a>
+                                    <a href="<%= request.getContextPath() %>/expense?action=edit&expenseId=<%= expense.getExpenseId() %>" class="action-btn"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="<%= request.getContextPath() %>/expense?action=delete&expenseId=<%= expense.getExpenseId() %>" class="action-btn delete" onclick="return confirm('Are you sure you want to permanently delete this expense?');"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
-                        <%
-                            }
-                        %>
+                        <% } %>
                     </tbody>
-                    <tfoot>
+                    <tfoot style="border-top: 2px solid var(--glass-border);">
                         <tr>
-                            <th colspan="3">Total</th>
-                            <th>$<%= String.format("%.2f", totalAmount) %></th>
-                            <th></th>
+                            <td colspan="3" style="text-align: right; font-weight: 500; color: var(--text-muted);">Total Expenditure:</td>
+                            <td class="amount-text" style="color: var(--primary); font-size: 18px;">$<%= String.format("%.2f", totalAmount) %></td>
+                            <td></td>
                         </tr>
                     </tfoot>
                 </table>
-            <%
-                } else {
-            %>
-                <p>No expenses found. <a href="<%= request.getContextPath() %>/expense?action=add">Add your first expense</a></p>
-            <%
-                }
-            %>
-        </div>
-    </div>
+            <% } else { %>
+                <div class="empty-state">
+                    <i class="fa-solid fa-box-open"></i>
+                    <h3>No expenses found</h3>
+                    <p>It's quiet in here. Start tracking your spending by adding a new expense.</p>
+                    <a href="<%= request.getContextPath() %>/expense?action=add" style="display:inline-block; margin-top:20px; padding:10px 20px; background:var(--primary); color:white; border-radius:12px; text-decoration:none;">Record First Expense</a>
+                </div>
+            <% } %>
+        </section>
+    </main>
 </body>
 </html>
